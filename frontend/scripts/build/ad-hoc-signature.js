@@ -17,8 +17,8 @@ exports.default = async function (context) {
             context.appOutDir,
             `${context.packager.appInfo.productFilename}.app`,
         );
-        console.log("🔏 Ad-hoc signing app at:", appPath);
-        execSync(`codesign --force --deep --sign - "${appPath}"`);
-        console.log("✅ Ad-hoc signature applied");
-    } else console.log("Non-Darwin platform, skipping ad-hoc signature")
+        console.log("🔏 Signing app at:", appPath);
+        execSync(`codesign --force --sign "ota-electron-builder" "${appPath}"`);
+        console.log("✅ Signature applied");
+    } else console.log("Non-Darwin platform, skipping signature");
 };
