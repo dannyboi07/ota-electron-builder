@@ -2,7 +2,7 @@
   "name": "build-ota-electron-builder",
   "description": "fkaroundbuilder&findout",
   "author": "Danny",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "license": "MIT",
   "scripts": {
     "postinstall": "electron-builder install-app-deps",
@@ -56,13 +56,11 @@
     "directories": {
       "output": "dist"
     },
-    "afterSign": "scripts/build/ad-hoc-signature.js",
     "mac": {
       "target": [
         "dmg",
         "zip"
-      ],
-      "identity": null
+      ]
     },
     "win": {
       "target": [
