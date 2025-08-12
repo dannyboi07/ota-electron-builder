@@ -1,0 +1,52 @@
+{
+    "compilerOptions": {
+        "target": "ESNext",
+        "module": "commonjs",
+        "allowJs": true,
+        "skipLibCheck": true,
+        "esModuleInterop": true,
+        "noImplicitAny": true,
+        "sourceMap": true,
+        "baseUrl": ".",
+        "outDir": "dist",
+        "moduleResolution": "node",
+        // "resolveJsonModule": true,
+        "jsx": "react-jsx",
+        "paths": {
+            "@common/*": ["src/common/*"],
+            "@main/*": ["src/main/*"],
+            "@app/*": ["src/renderer/*"]
+        }
+    }
+}
+// {
+//     "compilerOptions": {
+//         "target": "ESNext",
+//         "lib": ["ESNext", "DOM", "DOM.Iterable", "ScriptHost"],
+//         "jsx": "react",
+//         "strict": true,
+//         "noUnusedLocals": false,
+//         "noImplicitAny": true,
+//         // "esModuleInterop": true,
+//         "strictPropertyInitialization": true,
+//         "allowJs": true,
+//         "module": "commonjs",
+//         // "skipLibCheck": true,
+//         "sourceMap": true,
+//         "baseUrl": ".",
+//         "outDir": "dist",
+//         "moduleResolution": "node",
+//         "resolveJsonModule": true,
+//         "paths": {
+//             "@common/*": ["src/common/*"],
+//             "@main/*": ["src/main/*"],
+//             "@app/*": ["src/renderer/*"]
+//             // "@translate/*": ["app/Providers/Translation/*"],
+//             // "@packages/*": ["packages/*"],
+//             // "@pkg/*": ["backend/crates/GPU/pkg/*"],
+//             // "@workers/*": ["app/Workers/*"]
+//         }
+//         // "typeRoots": ["./node_modules/@webgpu/types", "./node_modules/@types"]
+//     },
+//     "exclude": ["node_modules", ".webpack", "out"]
+// }
