@@ -4,12 +4,13 @@
   "author": "Danny",
   "version": "2.4.0",
   "license": "MIT",
+  "main": "./dist/main/index.js",
   "scripts": {
     "postinstall": "electron-builder install-app-deps",
     "start:release-server": "node ../minio-s3/start.js",
-    "dev": "cross-env NODE_ENV=development electron-webpack dev",
+    "dev": "cross-env NODE_ENV=development electron-vite dev --watch --outDir=dist",
     "rm-dist": "rimraf dist",
-    "compile": "cross-env NODE_ENV=production yarn rm-dist && electron-webpack",
+    "compile": "cross-env NODE_ENV=production yarn rm-dist && electron-vite build --outDir=dist",
     "dist": "cross-env NODE_ENV=production yarn compile && electron-builder",
     "dist:dir": "cross-env NODE_ENV=production yarn dist --dir -c.compression=normal -c.mac.identity=null",
     "publish": "cross-env NODE_ENV=production dotenv -- electron-builder --publish always",
@@ -28,9 +29,12 @@
     "dotenv-cli": "^10.0.0",
     "electron": "^31.0.0",
     "electron-builder": "^24.13.3",
+    "electron-vite": "^4.0.0",
     "electron-webpack": "^2.8.2",
     "html-webpack-plugin": "^4.5.2",
     "rimraf": "^6.0.1",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.2",
     "webpack": "^4.46.0"
   },
   "electronWebpack": {
@@ -46,6 +50,9 @@
     "beforePack": "scripts/build/pre-pack.js",
     "extraResources": [
       "public/**/*"
+    ],
+    "files": [
+      "dist/**/*"
     ],
     "publish": {
       "provider": "s3",

@@ -17,16 +17,17 @@ autoUpdater.logger = mainLogger;
 autoUpdater.autoDownload = true;
 autoUpdater.autoInstallOnAppQuit = true;
 
-let currentNotification = null;
+let currentNotification: Notification | null = null;
 autoUpdater.on("checking-for-update", () => {
     console.log("Checking for updates..., currently on ", app.getVersion());
 
     if (process.env.NODE_ENV === "development") {
         if (currentNotification) currentNotification.close();
 
-        new Notification({
+        currentNotification = new Notification({
             title: "Checking for update...",
-        }).show();
+        });
+        currentNotification.show();
     }
 });
 
@@ -39,10 +40,11 @@ autoUpdater.on("update-available", (info) => {
     );
 
     if (currentNotification) currentNotification.close();
-    new Notification({
+    currentNotification = new Notification({
         title: "Update Available!",
         body: "Downloading update in background...",
-    }).show();
+    });
+    currentNotification.show();
 });
 
 autoUpdater.on("update-not-available", (info) => {
@@ -54,9 +56,10 @@ autoUpdater.on("update-not-available", (info) => {
     );
 
     if (currentNotification) currentNotification.close();
-    new Notification({
+    currentNotification = new Notification({
         title: "No updates unavaiable :(",
-    }).show();
+    });
+    currentNotification.show();
 });
 
 autoUpdater.on("error", (err) => {
@@ -68,14 +71,15 @@ autoUpdater.on("error", (err) => {
     );
 
     if (currentNotification) currentNotification.close();
-    new Notification({
+    currentNotification = new Notification({
         title: "Update Error",
         body: "Failed to check for updates",
-    }).show();
+    });
+    currentNotification.show();
 });
 
 let lastUpdateTime = 0;
-let processNotif = null;
+let processNotif: Notification | null = null;
 autoUpdater.on("download-progress", (progressObj) => {
     if (currentNotification) currentNotification.close();
 
@@ -132,11 +136,8 @@ autoUpdater.on("update-downloaded", (info) => {
 });
 
 const isDevelopment = process.env.NODE_ENV !== "production";
-let mainWindow;
-/**
- * @type {Backend}
- */
-let backend;
+let mainWindow: BrowserWindow | null = null;
+let backend: Backend;
 
 function createMainWindow() {
     const window = new BrowserWindow({
@@ -145,7 +146,8 @@ function createMainWindow() {
         webPreferences: {
             nodeIntegration: false,
             contextIsolation: true,
-            preload: path.join(process.cwd(), "src", "main", "preload.js"),
+            // preload: path.join(process.cwd(), "src", "main", "preload.js"),
+            preload: path.join(__dirname, "preload", "index.js"),
         },
     });
 
@@ -153,108 +155,10 @@ function createMainWindow() {
         window.webContents.openDevTools();
     }
 
-    if (isDevelopment) {
-        console.log(
-            "debug WEBPACK_WDS_PORT",
-            process.env.ELECTRON_WEBPACK_WDS_PORT,
-        );
-        // In development, load from webpack dev server or built files
-        // const indexPath = path.join(process.cwd(), "dist", "index.html");
-        window
-            .loadURL(
-                `http://localhost:${process.env.ELECTRON_WEBPACK_WDS_PORT}`,
-            )
-            .catch((err) => {
-                console.error(
-                    "Failed to load index.html from:",
-                    indexPath,
-                    err,
-                );
-
-                // Show error page with path information
-                const errorHtml = `
-            <!DOCTYPE html>
-            <html>
-            <head>
-                <title>Load Error</title>
-                <style>
-                    body { font-family: Arial, sans-serif; margin: 40px; }
-                    .error { color: #d32f2f; }
-                    .info { background: #f5f5f5; padding: 10px; margin: 10px 0; }
-                </style>
-            </head>
-            <body>
-                <h1 class="error">Application Load Error</h1>
-                <p>Could not load the main application file.</p>
-
-                <div class="info">
-                    <h3>Path Information:</h3>
-                    <p><strong>Attempted to load:</strong> ${indexPath}</p>
-                    <p><strong>App Path:</strong> ${app.getAppPath()}</p>
-                    <p><strong>Environment:</strong> Development</p>
-                </div>
-
-                <p>Please run webpack build first: npm run build</p>
-            </body>
-            </html>
-        `;
-                window.loadURL(
-                    `data:text/html;charset=utf-8,${encodeURIComponent(
-                        errorHtml,
-                    )}`,
-                );
-            });
+    if (!app.isPackaged && process.env.ELECTRON_RENDERER_URL) {
+        window.loadURL(process.env.ELECTRON_RENDERER_URL);
     } else {
-        window
-            .loadURL(
-                formatUrl({
-                    pathname: path.join(__dirname, "index.html"),
-                    protocol: "file",
-                    slashes: true,
-                }),
-            )
-            .catch((err) => {
-                console.error(
-                    "Failed to load index.html from:",
-                    indexPath,
-                    err,
-                );
-
-                const errorHtml = `
-            <!DOCTYPE html>
-            <html>
-            <head>
-                <title>Load Error</title>
-                <style>
-                    body { font-family: Arial, sans-serif; margin: 40px; }
-                    .error { color: #d32f2f; }
-                    .info { background: #f5f5f5; padding: 10px; margin: 10px 0; }
-                </style>
-            </head>
-            <body>
-                <h1 class="error">Application Load Error</h1>
-                <p>Could not load the main application file.</p>
-
-                <div class="info">
-                    <h3>Path Information:</h3>
-                    <p><strong>Attempted to load:</strong> ${indexPath}</p>
-                    <p><strong>App Path:</strong> ${app.getAppPath()}</p>
-                    <p><strong>Resources Path:</strong> ${
-                        process.resourcesPath
-                    }</p>
-                    <p><strong>Environment:</strong> Production</p>
-                </div>
-
-                <p>Please check that the renderer files are built and in the correct location.</p>
-            </body>
-            </html>
-        `;
-                window.loadURL(
-                    `data:text/html;charset=utf-8,${encodeURIComponent(
-                        errorHtml,
-                    )}`,
-                );
-            });
+        window.loadFile(path.join(__dirname, "../index.html"));
     }
 
     window.on("closed", () => {
@@ -263,6 +167,7 @@ function createMainWindow() {
 
     window.webContents.on("devtools-opened", () => {
         window.focus();
+        console.log("DevTools opened!");
         setImmediate(() => {
             window.focus();
         });

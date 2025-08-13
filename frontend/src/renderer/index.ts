@@ -4,7 +4,7 @@
 async function render() {
     appendChildren();
 
-    const rootDiv = document.getElementById("app");
+    const rootDiv = document.getElementById("app")!;
     const para = document.createElement("p");
 
     fetch("http://localhost:7000")
@@ -22,7 +22,7 @@ async function render() {
 window.addEventListener("load", render);
 
 function appendChildren() {
-    const rootDiv = document.getElementById("app");
+    const rootDiv = document.getElementById("app")!;
 
     for (let i = 0; i < 3; i++) {
         const element = document.createElement("h1");

@@ -1,22 +1,13 @@
-import { ChildProcessWithoutNullStreams, spawn } from "child_process";
-import Logger from "electron-log";
+import { type ChildProcessWithoutNullStreams, spawn } from "child_process";
+import { type LogFunctions } from "electron-log";
 import { access } from "fs";
 import path from "path";
 
 class Backend {
-    /**
-     * @type {ChildProcessWithoutNullStreams}
-     */
-    #process = null;
-    /**
-     * @type {Logger.LogFunctions}
-     */
-    #logger;
+    #process: ChildProcessWithoutNullStreams | null = null;
+    #logger: LogFunctions;
 
-    /**
-     * @param {Logger.LogFunctions} logger
-     */
-    constructor(logger) {
+    constructor(logger: LogFunctions) {
         this.#logger = logger;
     }
 
@@ -42,11 +33,11 @@ class Backend {
     }
 
     #setupProcess() {
-        this.#process.on("error", (err) => {
+        this.#process?.on("error", (err) => {
             this.#logger.error("[Backend] Error: ", err);
         });
 
-        this.#process.stderr.on("data", (data) => {
+        this.#process?.stderr.on("data", (data) => {
             this.#logger.error(
                 "[Backend] STDERR Data: ",
                 data?.toString
@@ -55,7 +46,7 @@ class Backend {
             );
         });
 
-        this.#process.stdout.on("data", (data) => {
+        this.#process?.stdout.on("data", (data) => {
             this.#logger.log(
                 "[Backend] STDOUT Data",
                 data?.toString
@@ -64,7 +55,7 @@ class Backend {
             );
         });
 
-        this.#process.stdout.on("close", (data) => {
+        this.#process?.stdout.on("close", (data: any) => {
             this.#logger.warn(
                 "[Backend] STDOUT Close Data",
                 data?.toString
@@ -73,16 +64,16 @@ class Backend {
             );
         });
 
-        this.#process.stdout.on("exit", (data) => {
+        this.#process?.stdout.on("exit", (data) => {
             this.#logger.warn(
                 "[Backend] STDOUT Exit Data",
                 data?.toString
-                    ? data?.toStrign()
+                    ? data?.toString()
                     : data || "Received nothing :(",
             );
         });
 
-        this.#process.on("exit", (code, signal) => {
+        this.#process?.on("exit", (code, signal) => {
             console.warn(
                 `[Backend] Process exited, code: ${code?.toString()}, signal: ${signal}`,
             );
@@ -98,7 +89,7 @@ class Backend {
         }
 
         try {
-            process.kill(this.#process.pid);
+            process.kill(this.#process.pid!);
             this.#process.kill();
 
             console.log("[Backend] (stop) Killed the backend process!");
