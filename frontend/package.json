@@ -4,10 +4,15 @@
   "author": "Danny",
   "version": "2.4.0",
   "license": "MIT",
+  "main": "dist/main/index.js",
   "scripts": {
     "postinstall": "electron-builder install-app-deps",
+    "build:wasm": "node ./scripts/build/wasm/basic.js",
+    "build:main": "webpack --config webpack.main.config.js",
+    "build:renderer": "webpack --config webpack.renderer.config.js",
+    "build": "yarn build:main && yarn build:renderer",
     "start:release-server": "node ../minio-s3/start.js",
-    "dev": "cross-env NODE_ENV=development electron-webpack dev",
+    "dev": "cross-env NODE_ENV=development yarn build && electron .",
     "rm-dist": "rimraf dist",
     "compile": "cross-env NODE_ENV=production yarn rm-dist && electron-webpack",
     "dist": "cross-env NODE_ENV=production yarn compile && electron-builder",
@@ -22,8 +27,10 @@
   },
   "devDependencies": {
     "@babel/core": "^7.28.0",
+    "@babel/plugin-syntax-import-meta": "^7.10.4",
     "@babel/preset-env": "^7.28.0",
     "babel-loader": "^8.2.5",
+    "babel-plugin-transform-import-meta": "^2.3.3",
     "cross-env": "^10.0.0",
     "dotenv-cli": "^10.0.0",
     "electron": "^31.0.0",
@@ -31,7 +38,9 @@
     "electron-webpack": "^2.8.2",
     "html-webpack-plugin": "^4.5.2",
     "rimraf": "^6.0.1",
-    "webpack": "^4.46.0"
+    "webpack": "^5.101.1",
+    "webpack-dev-server": "^5.2.2",
+    "worker-loader": "^3.0.8"
   },
   "electronWebpack": {
     "main": {

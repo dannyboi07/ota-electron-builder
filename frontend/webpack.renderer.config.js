@@ -7,44 +7,39 @@ const HtmlWebpackPlugin = require("html-webpack-plugin");
  */
 module.exports = {
     mode: process.env === "development" ? "development" : "production",
-    entry: "./src/renderer/index.js",
-    output: {
-        path: path.resolve(__dirname, "dist/renderer"),
-        filename: "index.js",
-        libraryTarget: "var",
-    },
     target: "web",
+    entry: "./src/renderer/index.js", // or .ts
+    output: {
+        filename: "index.js",
+        path: path.resolve(__dirname, "dist/renderer"),
+    },
+    resolve: {
+        extensions: [".tsx", ".ts", ".js"],
+    },
+    devServer: {
+        static: {
+            directory: path.resolve(path.join(__dirname, "dist/renderer")),
+        },
+        hot: true,
+        port: 8080,
+        liveReload: true,
+    },
     module: {
         rules: [
             {
-                test: /\.js$/,
+                test: /\.js?$/,
+                use: "babel-loader",
                 exclude: /node_modules/,
-                use: {
-                    loader: "babel-loader",
-                    options: {
-                        presets: [
-                            [
-                                "@babel/preset-env",
-                                {
-                                    modules: false,
-                                    targets: {
-                                        browsers: ["last 2 versions"],
-                                    },
-                                },
-                            ],
-                        ],
-                    },
-                },
             },
+            // {
+            //     test: /\.css$/,
+            //     use: ["style-loader", "css-loader"],
+            // },
         ],
     },
     plugins: [
         new HtmlWebpackPlugin({
             template: "src/renderer/index.html",
-            filename: "index.html",
         }),
     ],
-    resolve: {
-        extensions: [".js", ".json"],
-    },
 };

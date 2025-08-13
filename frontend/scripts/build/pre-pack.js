@@ -1,12 +1,16 @@
 const { spawnSync } = require("child_process");
 const path = require("path");
 const fs = require("fs");
+const {
+    chDirToRootOfRepoAndThenSomeMore,
+    pathToRootOfRepo,
+} = require("../common");
 
-const pathToRootOfRepo = path.join(__dirname, "../", "../", "../");
+// const pathToRootOfRepo = path.join(__dirname, "../", "../", "../");
 
-function chDirToRootOfRepoAndThenSomeMore(...pathFromRoot) {
-    process.chdir(path.join(pathToRootOfRepo, ...(pathFromRoot || [])));
-}
+// function chDirToRootOfRepoAndThenSomeMore(...pathFromRoot) {
+//     process.chdir(path.join(pathToRootOfRepo, ...(pathFromRoot || [])));
+// }
 
 function buildBackend() {
     let wasSuccessful = false;

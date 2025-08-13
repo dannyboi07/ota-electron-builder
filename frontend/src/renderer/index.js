@@ -1,5 +1,5 @@
-// Initial welcome page. Delete the following line to remove it.
 "use strict";
+// import basicWorker from "../worker/wasm/basic.worker.js";
 
 async function render() {
     appendChildren();
@@ -15,6 +15,13 @@ async function render() {
         .catch((err) => {
             console.error("Failed to fetch: ", err);
         });
+
+    // const worker = new basicWorker();
+    // worker.postMessage({ type: "start" });
+    const worker = new Worker(
+        new URL("../worker/wasm/basic.worker.js", import.meta.url),
+    );
+    worker.postMessage({ type: "start" });
 
     rootDiv.appendChild(para);
 }
