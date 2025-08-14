@@ -5,3 +5,5 @@ thumbs.db
 .idea/
 *.env
 /public/backend*
+out/
+/external_resources/backend

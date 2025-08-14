@@ -4,7 +4,7 @@
   "author": "Danny",
   "version": "2.4.0",
   "license": "MIT",
-  "main": "./dist/main/index.js",
+  "main": "./dist/main/main.js",
   "scripts": {
     "postinstall": "electron-builder install-app-deps",
     "start:release-server": "node ../minio-s3/start.js",
@@ -49,7 +49,7 @@
   "build": {
     "beforePack": "scripts/build/pre-pack.js",
     "extraResources": [
-      "public/**/*"
+      "external_resources/**/*"
     ],
     "files": [
       "dist/**/*"
@@ -61,7 +61,7 @@
     },
     "appId": "com.build-ota-electron-builder.app",
     "directories": {
-      "output": "dist"
+      "output": "out"
     },
     "mac": {
       "target": [

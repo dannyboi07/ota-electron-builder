@@ -20,7 +20,8 @@ class Backend {
             process.env.NODE_ENV !== "production"
                 ? process.cwd()
                 : process.resourcesPath,
-            "public",
+            "external_resources",
+            "backend",
             executableName,
         );
 

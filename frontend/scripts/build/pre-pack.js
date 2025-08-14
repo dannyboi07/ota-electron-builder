@@ -42,7 +42,8 @@ function copyBackend() {
             path.join(
                 pathToRootOfRepo,
                 "frontend",
-                "public",
+                "external_resources",
+                "backend",
                 process.platform === "darwin" ? "backend" : "backend.exe",
             ),
         );

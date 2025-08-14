@@ -13,8 +13,7 @@ const config: UserConfig = {
                     ),
                 },
                 output: {
-                    // dir: path.resolve(__dirname, "dist/main"),
-                    entryFileNames: "index.js",
+                    entryFileNames: "main.js",
                 },
             },
             minify: "esbuild",
