@@ -149,30 +149,27 @@ function createMainWindow() {
         },
     });
 
+    console.log(
+        "debug env",
+        process.env.NODE_ENV,
+        process.env.ELECTRON_WEBPACK_WDS_PORT,
+    );
     if (isDevelopment) {
         window.webContents.openDevTools();
     }
 
     if (isDevelopment) {
-        console.log(
-            "debug WEBPACK_WDS_PORT",
-            process.env.ELECTRON_WEBPACK_WDS_PORT,
-        );
+        // console.log(
+        //     "debug WEBPACK_WDS_PORT",
+        //     process.env.ELECTRON_WEBPACK_WDS_PORT,
+        // );
         // In development, load from webpack dev server or built files
         // const indexPath = path.join(process.cwd(), "dist", "index.html");
-        window
-            .loadURL(
-                `http://localhost:${process.env.ELECTRON_WEBPACK_WDS_PORT}`,
-            )
-            .catch((err) => {
-                console.error(
-                    "Failed to load index.html from:",
-                    indexPath,
-                    err,
-                );
+        window.loadURL(`http://localhost:8080`).catch((err) => {
+            console.error("Failed to load index.html from:", indexPath, err);
 
-                // Show error page with path information
-                const errorHtml = `
+            // Show error page with path information
+            const errorHtml = `
             <!DOCTYPE html>
             <html>
             <head>
@@ -198,17 +195,24 @@ function createMainWindow() {
             </body>
             </html>
         `;
-                window.loadURL(
-                    `data:text/html;charset=utf-8,${encodeURIComponent(
-                        errorHtml,
-                    )}`,
-                );
-            });
+            window.loadURL(
+                `data:text/html;charset=utf-8,${encodeURIComponent(errorHtml)}`,
+            );
+        });
     } else {
+        console.log(
+            "debug requesting for",
+            path.join(__dirname, "../", "renderer", "index.html"),
+        );
         window
             .loadURL(
                 formatUrl({
-                    pathname: path.join(__dirname, "index.html"),
+                    pathname: path.join(
+                        __dirname,
+                        "../",
+                        "renderer",
+                        "index.html",
+                    ),
                     protocol: "file",
                     slashes: true,
                 }),
