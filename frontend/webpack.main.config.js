@@ -7,19 +7,22 @@ const path = require("path");
 module.exports = {
     mode: process.env.NODE_ENV === "production" ? "production" : "development",
     target: "electron-main",
-    entry: "./src/main/index.js",
+    entry: {
+        main: "./src/main/index.ts",
+        preload: "./src/main/preload.ts",
+    },
     output: {
-        filename: "index.js",
+        filename: "[name].js",
         path: path.resolve(__dirname, "dist/main"),
     },
     resolve: {
-        extensions: [".js"],
+        extensions: [".js", ".ts"],
     },
     module: {
         rules: [
             {
-                test: /\.js$/,
-                use: "babel-loader",
+                test: /\.ts?$/,
+                use: "ts-loader",
                 exclude: /node_modules/,
             },
         ],

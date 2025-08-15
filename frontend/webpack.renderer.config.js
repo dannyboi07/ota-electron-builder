@@ -8,7 +8,7 @@ const HtmlWebpackPlugin = require("html-webpack-plugin");
 module.exports = {
     mode: process.env === "development" ? "development" : "production",
     target: "web",
-    entry: "./src/renderer/index.js", // or .ts
+    entry: "./src/renderer/index.ts",
     output: {
         filename: "index.js",
         path: path.resolve(__dirname, "dist/renderer"),
@@ -27,8 +27,8 @@ module.exports = {
     module: {
         rules: [
             {
-                test: /\.js?$/,
-                use: "babel-loader",
+                test: /\.ts?$/,
+                use: "ts-loader",
                 exclude: /node_modules/,
             },
             // {
