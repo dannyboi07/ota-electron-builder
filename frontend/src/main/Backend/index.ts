@@ -1,22 +1,13 @@
-import { ChildProcessWithoutNullStreams, spawn } from "child_process";
-import Logger from "electron-log";
+import { type ChildProcessWithoutNullStreams, spawn } from "child_process";
+import { type LogFunctions } from "electron-log";
 import { access } from "fs";
 import path from "path";
 
 class Backend {
-    /**
-     * @type {ChildProcessWithoutNullStreams}
-     */
-    #process = null;
-    /**
-     * @type {Logger.LogFunctions}
-     */
-    #logger;
+    #process: ChildProcessWithoutNullStreams = null;
+    #logger: LogFunctions;
 
-    /**
-     * @param {Logger.LogFunctions} logger
-     */
-    constructor(logger) {
+    constructor(logger: LogFunctions) {
         this.#logger = logger;
     }
 
@@ -64,7 +55,7 @@ class Backend {
             );
         });
 
-        this.#process.stdout.on("close", (data) => {
+        this.#process.stdout.on("close", (data: any) => {
             this.#logger.warn(
                 "[Backend] STDOUT Close Data",
                 data?.toString

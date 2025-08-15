@@ -17,7 +17,7 @@ autoUpdater.logger = mainLogger;
 autoUpdater.autoDownload = true;
 autoUpdater.autoInstallOnAppQuit = true;
 
-let currentNotification = null;
+let currentNotification: Notification = null;
 autoUpdater.on("checking-for-update", () => {
     console.log("Checking for updates..., currently on ", app.getVersion());
 
@@ -75,7 +75,7 @@ autoUpdater.on("error", (err) => {
 });
 
 let lastUpdateTime = 0;
-let processNotif = null;
+let processNotif: Notification = null;
 autoUpdater.on("download-progress", (progressObj) => {
     if (currentNotification) currentNotification.close();
 
@@ -132,11 +132,8 @@ autoUpdater.on("update-downloaded", (info) => {
 });
 
 const isDevelopment = process.env.NODE_ENV !== "production";
-let mainWindow;
-/**
- * @type {Backend}
- */
-let backend;
+let mainWindow: BrowserWindow;
+let backend: Backend;
 
 function createMainWindow() {
     const window = new BrowserWindow({
@@ -145,28 +142,19 @@ function createMainWindow() {
         webPreferences: {
             nodeIntegration: false,
             contextIsolation: true,
-            preload: path.join(process.cwd(), "src", "main", "preload.js"),
+            preload: isDevelopment
+                ? path.join(process.cwd(), "src", "main", "preload.ts")
+                : path.join(__dirname, "preload.js"),
         },
     });
 
-    console.log(
-        "debug env",
-        process.env.NODE_ENV,
-        process.env.ELECTRON_WEBPACK_WDS_PORT,
-    );
     if (isDevelopment) {
         window.webContents.openDevTools();
     }
 
     if (isDevelopment) {
-        // console.log(
-        //     "debug WEBPACK_WDS_PORT",
-        //     process.env.ELECTRON_WEBPACK_WDS_PORT,
-        // );
-        // In development, load from webpack dev server or built files
-        // const indexPath = path.join(process.cwd(), "dist", "index.html");
         window.loadURL(`http://localhost:8080`).catch((err) => {
-            console.error("Failed to load index.html from:", indexPath, err);
+            console.error("Failed to load localhost:8080:", err);
 
             // Show error page with path information
             const errorHtml = `
@@ -186,7 +174,7 @@ function createMainWindow() {
 
                 <div class="info">
                     <h3>Path Information:</h3>
-                    <p><strong>Attempted to load:</strong> ${indexPath}</p>
+                    <p><strong>Attempted to load:</strong> localhost:8080</p>
                     <p><strong>App Path:</strong> ${app.getAppPath()}</p>
                     <p><strong>Environment:</strong> Development</p>
                 </div>
@@ -200,19 +188,12 @@ function createMainWindow() {
             );
         });
     } else {
-        console.log(
-            "debug requesting for",
-            path.join(__dirname, "../", "renderer", "index.html"),
-        );
+        const indexPath = path.join(__dirname, "index.html");
+        console.log("debug requesting for", indexPath);
         window
             .loadURL(
                 formatUrl({
-                    pathname: path.join(
-                        __dirname,
-                        "../",
-                        "renderer",
-                        "index.html",
-                    ),
+                    pathname: indexPath,
                     protocol: "file",
                     slashes: true,
                 }),
