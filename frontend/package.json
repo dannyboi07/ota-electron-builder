@@ -6,7 +6,9 @@
   "license": "MIT",
   "main": "dist/main/main.js",
   "scripts": {
-    "postinstall": "electron-builder install-app-deps",
+    "postinstall": "electron-builder install-app-deps && yarn build:backend && yarn build:wasm",
+    "build:wasm": "node ./scripts/build/wasm/basic.js",
+    "build:backend": "node ./scripts/build/build-and-copy-backend.js",
     "start:release-server": "node ../minio-s3/start.js",
     "dev": "cross-env NODE_ENV=development electron-vite dev --watch --outDir=dist",
     "rm-dist": "rimraf dist",

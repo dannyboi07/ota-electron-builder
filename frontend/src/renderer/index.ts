@@ -17,6 +17,12 @@ async function render() {
         });
 
     rootDiv.appendChild(para);
+
+    const worker = new Worker(
+        new URL("../worker/wasm/basic.worker.js", import.meta.url),
+        { type: 'module' }
+    );
+    worker.postMessage({ type: "start" });
 }
 
 window.addEventListener("load", render);
