@@ -1,7 +1,7 @@
 {
     "compilerOptions": {
         "target": "ESNext",
-        "module": "commonjs",
+        "module": "es2020",
         "allowJs": true,
         "skipLibCheck": true,
         "esModuleInterop": true,
@@ -12,6 +12,7 @@
         "moduleResolution": "node",
         "resolveJsonModule": true,
         "jsx": "react-jsx",
-        "strict": true
+        "strict": true,
+        "typeRoots": []
     }
 }

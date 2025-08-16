@@ -4,6 +4,7 @@
   "author": "Danny",
   "version": "3.0.0",
   "license": "MIT",
+  "main": "dist/main/main.js",
   "scripts": {
     "postinstall": "electron-builder install-app-deps",
     "start:release-server": "node ../minio-s3/start.js",

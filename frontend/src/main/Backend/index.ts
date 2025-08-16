@@ -2,6 +2,7 @@ import { type ChildProcessWithoutNullStreams, spawn } from "child_process";
 import { type LogFunctions } from "electron-log";
 import { access } from "fs";
 import path from "path";
+import { isInDev } from "src/common/constants";
 
 class Backend {
     #process: ChildProcessWithoutNullStreams | null = null;
@@ -17,9 +18,7 @@ class Backend {
             process.platform === "darwin" ? "backend" : "backend.exe";
 
         const executablePath = path.join(
-            process.env.NODE_ENV !== "production"
-                ? process.cwd()
-                : process.resourcesPath,
+            isInDev ? process.cwd() : process.resourcesPath,
             "external_resources",
             "backend",
             executableName,
@@ -28,9 +27,14 @@ class Backend {
         this.#logger.info(
             "[Backend] Executing the backend at: ",
             executablePath,
-            process.env.NODE_ENV === "production"
-                ? process.resourcesPath
-                : process.cwd(),
+            isInDev ? process.resourcesPath : process.cwd(),
+            "\nenv",
+            process.env.NODE_ENV,
+            import.meta.env,
+            "\nresourcesPath",
+            process.resourcesPath,
+            "\ncwd",
+            process.cwd(),
         );
 
         access(executablePath, (err) => {

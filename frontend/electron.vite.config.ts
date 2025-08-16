@@ -4,6 +4,11 @@ import path from "path";
 const config: UserConfig = {
     main: {
         // root: "/src/main/index.ts",
+        resolve: {
+            alias: {
+                "src/common": path.resolve(__dirname, "src/common"),
+            },
+        },
         build: {
             outDir: "dist/main",
             rollupOptions: {
@@ -22,6 +27,11 @@ const config: UserConfig = {
     preload: {
         // root: "/src/main/preload.ts",
         // root: ".",
+        resolve: {
+            alias: {
+                "src/common": path.resolve(__dirname, "src/common"),
+            },
+        },
         build: {
             // outDir: "dist/main",
             rollupOptions: {
@@ -53,6 +63,11 @@ const config: UserConfig = {
     },
     renderer: {
         root: ".",
+        resolve: {
+            alias: {
+                "src/common": path.resolve(__dirname, "src/common"),
+            },
+        },
         build: {
             rollupOptions: {
                 input: {

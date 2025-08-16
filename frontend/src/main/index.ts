@@ -2,10 +2,10 @@
 
 import { app, BrowserWindow, Notification } from "electron";
 import * as path from "path";
-import { format as formatUrl } from "url";
 import log from "electron-log";
 import { autoUpdater } from "electron-updater";
 import Backend from "./Backend";
+import { isInDev } from "src/common/constants";
 
 const mainLogger = log.scope("main");
 console.log = mainLogger.log;
@@ -21,14 +21,12 @@ let currentNotification: Notification | null = null;
 autoUpdater.on("checking-for-update", () => {
     console.log("Checking for updates..., currently on ", app.getVersion());
 
-    if (process.env.NODE_ENV === "development") {
-        if (currentNotification) currentNotification.close();
+    if (currentNotification) currentNotification.close();
 
-        currentNotification = new Notification({
-            title: "Checking for update...",
-        });
-        currentNotification.show();
-    }
+    currentNotification = new Notification({
+        title: "Checking for update...",
+    });
+    currentNotification.show();
 });
 
 autoUpdater.on("update-available", (info) => {
@@ -135,7 +133,6 @@ autoUpdater.on("update-downloaded", (info) => {
     }
 });
 
-const isDevelopment = process.env.NODE_ENV !== "production";
 let mainWindow: BrowserWindow | null = null;
 let backend: Backend;
 
@@ -151,7 +148,7 @@ function createMainWindow() {
         },
     });
 
-    if (isDevelopment) {
+    if (isInDev) {
         window.webContents.openDevTools();
     }
 
