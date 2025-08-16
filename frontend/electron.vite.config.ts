@@ -8,7 +8,7 @@ const config: UserConfig = {
             outDir: "dist/main",
             rollupOptions: {
                 input: {
-                    index: path.resolve(
+                    main: path.resolve(
                         path.join(__dirname, "src/main/index.ts"),
                     ),
                 },

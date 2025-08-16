@@ -158,7 +158,7 @@ function createMainWindow() {
     if (!app.isPackaged && process.env.ELECTRON_RENDERER_URL) {
         window.loadURL(process.env.ELECTRON_RENDERER_URL);
     } else {
-        window.loadFile(path.join(__dirname, "../index.html"));
+        window.loadFile(path.join(__dirname, "./index.html"));
     }
 
     window.on("closed", () => {

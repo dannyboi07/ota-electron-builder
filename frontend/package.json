@@ -4,7 +4,6 @@
   "author": "Danny",
   "version": "3.0.0",
   "license": "MIT",
-  "main": "./dist/main/main.js",
   "scripts": {
     "postinstall": "electron-builder install-app-deps",
     "start:release-server": "node ../minio-s3/start.js",
@@ -37,27 +36,15 @@
     "vite": "^7.1.2",
     "webpack": "^4.46.0"
   },
-  "electronWebpack": {
-    "main": {
-      "sourceDirectory": "src/main"
-    },
-    "renderer": {
-      "sourceDirectory": "src/renderer",
-      "webpackConfig": "webpack.renderer.config.js"
-    }
-  },
   "build": {
     "beforePack": "scripts/build/pre-pack.js",
     "extraResources": [
       "external_resources/**/*"
     ],
-    "files": [
-      "dist/**/*"
-    ],
     "publish": {
       "provider": "s3",
       "endpoint": "http://localhost:9000",
-      "bucket": "releases"
+      "bucket": "releases-vite"
     },
     "appId": "com.build-ota-electron-builder.app",
     "directories": {
