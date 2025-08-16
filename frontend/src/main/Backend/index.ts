@@ -25,6 +25,14 @@ class Backend {
             executableName,
         );
 
+        this.#logger.info(
+            "[Backend] Executing the backend at: ",
+            executablePath,
+            process.env.NODE_ENV === "production"
+                ? process.resourcesPath
+                : process.cwd(),
+        );
+
         access(executablePath, (err) => {
             if (err?.code !== "ENOENT") {
                 this.#process = spawn(executablePath);
