@@ -27,5 +27,5 @@ impl Server {
 }
 
 async fn root() -> Json<Value> {
-    Json(json!({ "status": "success", "data": "Hello World! Even newer response for v2.4.0" }))
+    Json(json!({ "status": "success", "data": "Hello World! Even newer response for v3.1.0" }))
 }
