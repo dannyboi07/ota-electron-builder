@@ -30,7 +30,15 @@ pub fn greet() {
     warn_str("Hello, console.warn");
 }
 
-// #[wasm_bindgen]
-// pub fn add(nums: Vec<i32>) {
-//     nums
-// }
+fn fibonacci(n: i32) -> i32 {
+    if n <= 1 {
+        return n;
+    }
+
+    fibonacci(n - 2) + fibonacci(n - 1)
+}
+
+#[wasm_bindgen]
+pub fn sucky_sucky_fibonacci(n: i32) -> i32 {
+    fibonacci(n)
+}
