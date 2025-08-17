@@ -8,13 +8,16 @@ const HtmlWebpackPlugin = require("html-webpack-plugin");
 module.exports = {
     mode: process.env === "development" ? "development" : "production",
     target: "web",
-    entry: "./src/renderer/index.ts",
+    entry: "./src/renderer/index.tsx",
     output: {
         filename: "index.js",
         path: path.resolve(__dirname, "dist/renderer"),
     },
     resolve: {
         extensions: [".tsx", ".ts", ".js"],
+        alias: {
+            "@renderer": path.resolve(__dirname, "src/renderer"),
+        },
     },
     devServer: {
         static: {
@@ -27,7 +30,12 @@ module.exports = {
     module: {
         rules: [
             {
-                test: /\.ts?$/,
+                test: /\.css$/,
+                use: ["style-loader", "css-loader"],
+                exclude: /node_modules/,
+            },
+            {
+                test: /\.(ts|tsx)?$/,
                 use: "ts-loader",
                 exclude: /node_modules/,
             },

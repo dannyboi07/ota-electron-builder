@@ -6,6 +6,7 @@ import { format as formatUrl } from "url";
 import log from "electron-log";
 import { autoUpdater } from "electron-updater";
 import Backend from "./Backend";
+// import BasicWorker from "./worker/basic/basic.layer.worker";
 
 const mainLogger = log.scope("main");
 console.log = mainLogger.log;
@@ -269,6 +270,7 @@ app.on("activate", () => {
 app.on("ready", () => {
     backend = new Backend(mainLogger);
     backend.start();
+    // BasicWorker.initialize();
 
     mainWindow = createMainWindow();
 
@@ -291,3 +293,9 @@ app.on("before-quit", () => {
         processNotif.close();
     }
 });
+
+// ipcMain.on("fibonacci", (e, num) =>
+//     BasicWorker.fibonacci(num, (result) =>
+//         mainWindow.webContents.send("fibonacci", result),
+//     ),
+// );
