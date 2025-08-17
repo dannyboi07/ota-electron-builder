@@ -2,7 +2,7 @@
   "name": "build-ota-electron-builder",
   "description": "fkaroundbuilder&findout",
   "author": "Danny",
-  "version": "2.5.0",
+  "version": "3.0.0",
   "license": "MIT",
   "main": "dist/main/main.js",
   "scripts": {
