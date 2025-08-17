@@ -1,4 +1,8 @@
-const { contextBridge } = require("electron");
-// import { contextBridge } from "electron";
+import { contextBridge, ipcRenderer } from "electron";
+import BasicWorker from "./worker/basic/basic.layer.worker";
 
-contextBridge.exposeInMainWorld("electronAPI", {});
+contextBridge.exposeInMainWorld("fibonacci", (num: number) => {
+    BasicWorker.fibonacci(num, (result: number) => {
+        ipcRenderer.sendSync("fibonacci", result);
+    });
+});
