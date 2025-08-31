@@ -668,6 +668,7 @@ export abstract class Updater {
                         "downloadAndInstall: transient error " +
                             `attempts=${this.#autoRetryAttempts}, ` +
                             `retryAfter=${this.#autoRetryAfter}`,
+                            error,
                     );
                     return false;
                 }
