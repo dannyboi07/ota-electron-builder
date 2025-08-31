@@ -1,0 +1,38 @@
+{
+    "compilerOptions": {
+        "target": "ES2020",
+        "module": "commonjs",
+        "lib": ["ES2020"],
+        "declaration": true,
+        "outDir": "./out",
+        "rootDir": "./",
+        "strict": false,
+        "esModuleInterop": true,
+        "skipLibCheck": true,
+        "forceConsistentCasingInFileNames": true,
+        "resolveJsonModule": true,
+        "moduleResolution": "node",
+        "allowSyntheticDefaultImports": true,
+        "sourceMap": true,
+        "types": ["node"],
+        "allowJs": true,
+        "noImplicitAny": false,
+        "noImplicitReturns": false,
+        "noImplicitThis": false,
+        "noUnusedLocals": false,
+        "noUnusedParameters": false
+    },
+    "include": [
+        "index.ts"
+        // "provider/**/*.ts"
+    ],
+    "exclude": [
+        // "node_modules",
+        "out",
+        // "external_updater",
+        "signal/original",
+        "**/*.test.ts",
+        "**/*.spec.ts",
+        "provider/**/*.ts"
+    ]
+}
