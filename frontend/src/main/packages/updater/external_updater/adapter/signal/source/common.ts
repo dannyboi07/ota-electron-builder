@@ -1203,8 +1203,17 @@ export abstract class Updater {
         { fileName, sha512, differentialData, size }: UpdateInformationType,
         mode: DownloadMode,
     ): Promise<DownloadUpdateResultType | undefined> {
+        this.logger.info(
+            "downloadUpdate()",
+            fileName,
+            sha512,
+            size,
+            differentialData,
+        );
+
         const baseUrl = getUpdatesBase();
         const updateFileUrl = `${baseUrl}/${fileName}`;
+        this.logger.info("downloadUpdate() 1", baseUrl, updateFileUrl);
 
         // Show progress on DifferentialOnly, FullOnly, and ForceUpdate
         // TODO: This responsibility to go to the actual app itself
@@ -1214,6 +1223,12 @@ export abstract class Updater {
         const blockMapFileName = getBlockMapFileName(fileName);
         // const signatureUrl = `${baseUrl}/${signatureFileName}`;
         const blockMapUrl = `${baseUrl}/${blockMapFileName}`;
+        this.logger.info(
+            "downloadUpdate() 2",
+            updateOnProgress,
+            blockMapFileName,
+            blockMapUrl,
+        );
 
         // let cacheDir = await createUpdateCacheDirIfNeeded();
         let cacheDir = createUpdateCacheDirIfNeeded();
@@ -1227,6 +1242,14 @@ export abstract class Updater {
 
         // If true - we will attempt to install from a temporary directory.
         let tempPathFailover = false;
+        this.logger.info(
+            "downloadUpdate() 3",
+            cacheDir,
+            targetUpdatePath,
+            tempDir,
+            tempUpdatePath,
+            tempBlockMapPath,
+        );
 
         try {
             // TODO: ADAPTERS!!! FOR updater cache locations!
@@ -1310,6 +1333,12 @@ export abstract class Updater {
 
             const isDifferentialEnabled =
                 differentialData && mode !== DownloadMode.FullOnly;
+            this.logger.info(
+                "downloadUpdate() 4",
+                mode,
+                isDifferentialEnabled,
+                gotUpdate,
+            );
             if (!gotUpdate && isDifferentialEnabled) {
                 this.logger.info(
                     `downloadUpdate: Downloading differential update ${updateFileUrl}`,
@@ -1341,6 +1370,12 @@ export abstract class Updater {
             }
 
             const isFullEnabled = mode !== DownloadMode.DifferentialOnly;
+            this.logger.info(
+                "downloadUpdate() 5",
+                mode,
+                isFullEnabled,
+                gotUpdate,
+            );
             if (!gotUpdate && isFullEnabled) {
                 this.logger.info(
                     `downloadUpdate: Downloading full update ${updateFileUrl}`,
