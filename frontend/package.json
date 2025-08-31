@@ -21,8 +21,13 @@
     "release": "cross-env NODE_ENV=production dotenv -- yarn compile && dotenv -- electron-builder --publish always"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.876.0",
+    "@indutny/dicer": "^0.3.2",
     "electron-log": "^5.4.2",
     "electron-updater": "^6.6.2",
+    "js-yaml": "^4.1.0",
+    "lodash": "^4.17.21",
+    "semver": "^7.7.2",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "source-map-support": "^0.5.16"
@@ -35,6 +40,10 @@
     "@types/react": "^19.1.10",
     "@types/react-dom": "^19.1.7",
     "@webpack-cli/serve": "^3.0.0",
+    "@types/js-yaml": "^4.0.9",
+    "@types/lodash": "^4.17.20",
+    "@types/node": "^24.3.0",
+    "@types/semver": "^7.7.0",
     "babel-loader": "^8.2.5",
     "babel-plugin-transform-import-meta": "^2.3.3",
     "concurrently": "^9.2.0",
