@@ -29,7 +29,7 @@
     "exclude": [
         // "node_modules",
         "out",
-        // "external_updater",
+        "external_updater/signal",
         "signal/original",
         "**/*.test.ts",
         "**/*.spec.ts",
