@@ -29,7 +29,7 @@ const autoUpdater = new AutoUpdater({
             downloadSize,
         );
     },
-})
+});
 
 // autoUpdater.logger = mainLogger;
 // autoUpdater.autoDownload = true;
@@ -291,11 +291,13 @@ app.on("ready", () => {
     mainWindow = createMainWindow();
 
     setTimeout(() => {
-        autoUpdater.checkForUpdatesAndNotify();
+        autoUpdater.checkForUpdates();
+        // autoUpdater.checkForUpdatesAndNotify();
     }, 3000);
 
     setInterval(() => {
-        autoUpdater.checkForUpdatesAndNotify();
+        autoUpdater.checkForUpdates();
+        // autoUpdater.checkForUpdatesAndNotify();
     }, 10 * 60 * 1000);
 });
 
