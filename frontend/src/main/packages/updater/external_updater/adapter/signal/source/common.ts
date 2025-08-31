@@ -1191,7 +1191,7 @@ export abstract class Updater {
     ): Promise<string | undefined> {
         // TODO: Write adapters for the caching dir
         // const cacheDir = await createUpdateCacheDirIfNeeded();
-        const cacheDir = createUpdateCacheDirIfNeeded();
+        const cacheDir = await createUpdateCacheDirIfNeeded();
         const oldFiles = (await readdir(cacheDir)).map((fileName) => {
             return join(cacheDir, fileName);
         });
@@ -1231,7 +1231,7 @@ export abstract class Updater {
         );
 
         // let cacheDir = await createUpdateCacheDirIfNeeded();
-        let cacheDir = createUpdateCacheDirIfNeeded();
+        let cacheDir = await createUpdateCacheDirIfNeeded();
         const targetUpdatePath = join(cacheDir, fileName);
 
         // TODO: Temp dir adapter
@@ -1386,7 +1386,7 @@ export abstract class Updater {
                 // anyway.
                 await gracefulRmRecursive(this.logger, cacheDir);
                 // cacheDir = await createUpdateCacheDirIfNeeded();
-                cacheDir = createUpdateCacheDirIfNeeded();
+                cacheDir = await createUpdateCacheDirIfNeeded();
 
                 await this.#downloadAndReport(
                     updateFileUrl,

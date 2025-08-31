@@ -65,12 +65,15 @@ export function getAppCacheDir() {
     return result;
 }
 
-export function createUpdateCacheDirIfNeeded(appName?: string) {
+export async function createUpdateCacheDirIfNeeded(appName?: string) {
     // TODO: Change the dir to electron-updater's pattern after adapting disk IO
-    return join(
+    const targetDir = join(
         getAppCacheDir(),
         `${appName || "test-signal-build-ota-electron-builder"}-signal-updater`,
     );
+    await mkdir(targetDir, {recursive: true})
+
+    return targetDir
 }
 
 export async function deleteTempDir(
