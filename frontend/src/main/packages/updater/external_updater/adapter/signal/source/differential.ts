@@ -4,13 +4,11 @@
 import type { FileHandle } from "fs/promises";
 import { readFile, open } from "fs/promises";
 import type { Readable } from "stream";
-import { pipeline } from "stream/promises";
 import { promisify } from "util";
 import { gunzip as nativeGunzip } from "zlib";
 import got from "got";
-import { chunk as lodashChunk, noop } from "lodash";
+import { chunk as lodashChunk } from "lodash";
 import pMap from "p-map";
-import Dicer from "@indutny/dicer";
 
 import { strictAssert } from "./util/assert";
 import { wrapEventEmitterOnce } from "./util/wrapEventEmitterOnce";
@@ -345,6 +343,7 @@ export async function downloadRanges(
     }
 
     // Request multiple ranges in a single request
+    // CUSTOM: Worked around the code for S3 compat
     const {
         url,
         output,
@@ -356,130 +355,51 @@ export async function downloadRanges(
 
     logger?.info("updater/downloadRanges: downloading ranges", ranges.length);
 
-    // Map from `Content-Range` header value to respective DiffType object.
-    const diffByRange = new Map<string, DiffType>();
-    for (const diff of ranges) {
-        const { action, readOffset, size } = diff;
-        strictAssert(action === "download", "Incorrect action type");
+    // CUSTOM-CODE-WARNING!: Download each range individually for S3 compat
+    await pMap(
+        ranges,
+        async (diff) => {
+            const { action, readOffset, size } = diff;
+            strictAssert(action === "download", "Incorrect action type");
 
-        // NOTE: the range is inclusive, hence `size - 1`
-        diffByRange.set(`${readOffset}-${readOffset + size - 1}`, diff);
-    }
+            // NOTE: the range is inclusive, hence `size - 1`
+            const range = `${readOffset}-${readOffset + size - 1}`;
 
-    const stream = got.stream(url, {
-        ...gotOptions,
-        headers: {
-            ...gotOptions.headers,
-            range: `bytes=${Array.from(diffByRange.keys()).join(",")}`,
+            logger?.info(`updater/downloadRanges: downloading range ${range}`);
+
+            const stream = got.stream(url, {
+                ...gotOptions,
+                headers: {
+                    ...gotOptions.headers,
+                    range: `bytes=${range}`,
+                },
+            });
+
+            try {
+                const [{ statusCode }] = await wrapEventEmitterOnce(
+                    stream,
+                    "response",
+                );
+
+                strictAssert(
+                    statusCode === 206,
+                    `Invalid status code: ${statusCode}`,
+                );
+
+                await saveDiffStream({
+                    diff,
+                    stream,
+                    abortSignal,
+                    output,
+                    chunkStatusCallback,
+                });
+            } catch (error) {
+                stream.destroy();
+                throw error;
+            }
         },
-    });
-
-    // Each `part` is a separate readable stream for one of the ranges
-    const onPart = async (part: Dicer.PartStream): Promise<void> => {
-        try {
-            const diff = await takeDiffFromPart(part, diffByRange);
-
-            await saveDiffStream({
-                diff,
-                stream: part,
-                abortSignal,
-                output,
-                chunkStatusCallback,
-            });
-        } catch (error) {
-            dicer.destroy(error);
-        }
-    };
-
-    let boundary: string;
-    try {
-        const [{ statusCode, headers }] = await wrapEventEmitterOnce(
-            stream,
-            "response",
-        );
-
-        strictAssert(statusCode === 206, `Invalid status code: ${statusCode}`);
-
-        const match = headers["content-type"]?.match(
-            /^multipart\/byteranges;\s*boundary=([^\s;]+)/,
-        );
-
-        // When the result is single range we might non-multipart response
-        if (ranges.length === 1 && !match) {
-            await saveDiffStream({
-                diff: ranges[0],
-                stream,
-                abortSignal,
-                output,
-                chunkStatusCallback,
-            });
-            return;
-        }
-
-        // eslint-disable-next-line prefer-destructuring
-        boundary = match[1];
-    } catch (error) {
-        // Ignore further errors and destroy stream early
-        stream.on("error", noop);
-        stream.destroy();
-
-        throw error;
-    }
-
-    const dicer = new Dicer({ boundary });
-
-    const partPromises = new Array<Promise<void>>();
-    dicer.on("part", (part) => partPromises.push(onPart(part)));
-
-    // Pipe the response stream fully into dicer
-    await pipeline(stream, dicer);
-
-    // Wait for individual parts to be fully written to FS
-    await Promise.all(partPromises);
-
-    if (abortSignal?.aborted) {
-        return;
-    }
-
-    const missingRanges = Array.from(diffByRange.values());
-    if (missingRanges.length === 0) {
-        return;
-    }
-
-    logger?.info(
-        "updater/downloadRanges: downloading missing ranges",
-        diffByRange.size,
+        { concurrency: MAX_CONCURRENCY },
     );
-    return downloadRanges({
-        ...options,
-        ranges: missingRanges,
-    });
-}
-
-async function takeDiffFromPart(
-    part: Dicer.PartStream,
-    diffByRange: Map<string, DiffType>,
-): Promise<DiffType> {
-    const [untypedHeaders] = await wrapEventEmitterOnce(part, "header");
-    const headers = untypedHeaders as Record<string, Array<string>>;
-
-    const contentRange = headers["content-range"];
-    strictAssert(contentRange, "Missing Content-Range header for the part");
-
-    const match = contentRange.join(", ").match(/^bytes\s+(\d+-\d+)/);
-    strictAssert(
-        match,
-        `Invalid Content-Range header for the part: "${contentRange}"`,
-    );
-
-    const range = match[1];
-
-    const diff = diffByRange.get(range);
-    strictAssert(diff, `Diff not found for range="${range}"`);
-
-    diffByRange.delete(range);
-
-    return diff;
 }
 
 async function saveDiffStream({
