@@ -4,133 +4,152 @@ import { app, BrowserWindow, Notification } from "electron";
 import * as path from "path";
 import { format as formatUrl } from "url";
 import log from "electron-log";
-import { autoUpdater } from "electron-updater";
+// import { autoUpdater } from "electron-updater";
+// import { autoUpdater } from "./packages/updater/out";
+import { AutoUpdater } from "./packages/updater/out";
 import Backend from "./Backend";
 // import BasicWorker from "./worker/basic/basic.layer.worker";
 
 const mainLogger = log.scope("main");
+
 console.log = mainLogger.log;
 console.error = mainLogger.error;
 console.warn = mainLogger.warn;
 console.info = mainLogger.info;
+console.debug = mainLogger.debug
+
+const autoUpdater = new AutoUpdater({
+    canRunSilently: () => true,
+    getApp: () => app,
+    logger: console,
+    version: app.getVersion(),
+    onDownloadUpdateCallback: ({ downloadedSize, downloadSize }) => {
+        console.log(
+            "onDownloadUpdateCallback() Fired: downloadedSize",
+            downloadedSize,
+            "downloadSize: ",
+            downloadSize,
+        );
+    },
+});
 
 autoUpdater.logger = mainLogger;
 autoUpdater.autoDownload = true;
 autoUpdater.autoInstallOnAppQuit = true;
 
 let currentNotification: Notification = null;
-autoUpdater.on("checking-for-update", () => {
-    console.log("Checking for updates..., currently on ", app.getVersion());
+// autoUpdater.on("checking-for-update", () => {
+//     console.log("Checking for updates..., currently on ", app.getVersion());
 
-    if (process.env.NODE_ENV === "development") {
-        if (currentNotification) currentNotification.close();
+//     if (process.env.NODE_ENV === "development") {
+//         if (currentNotification) currentNotification.close();
 
-        new Notification({
-            title: "Checking for update...",
-        }).show();
-    }
-});
+//         new Notification({
+//             title: "Checking for update...",
+//         }).show();
+//     }
+// });
 
-autoUpdater.on("update-available", (info) => {
-    console.log(
-        "Update available, currently on:",
-        app.getVersion(),
-        "info:",
-        info,
-    );
+// autoUpdater.on("update-available", (info) => {
+//     console.log(
+//         "Update available, currently on:",
+//         app.getVersion(),
+//         "info:",
+//         info,
+//     );
 
-    if (currentNotification) currentNotification.close();
-    new Notification({
-        title: "Update Available!",
-        body: "Downloading update in background...",
-    }).show();
-});
+//     if (currentNotification) currentNotification.close();
+//     new Notification({
+//         title: "Update Available!",
+//         body: "Downloading update in background...",
+//     }).show();
+// });
 
-autoUpdater.on("update-not-available", (info) => {
-    console.log(
-        "Update not available, currently on:",
-        app.getVersion(),
-        "info:",
-        info,
-    );
+// autoUpdater.on("update-not-available", (info) => {
+//     console.log(
+//         "Update not available, currently on:",
+//         app.getVersion(),
+//         "info:",
+//         info,
+//     );
 
-    if (currentNotification) currentNotification.close();
-    new Notification({
-        title: "No updates unavaiable :(",
-    }).show();
-});
+//     if (currentNotification) currentNotification.close();
+//     new Notification({
+//         title: "No updates unavaiable :(",
+//     }).show();
+// });
 
-autoUpdater.on("error", (err) => {
-    console.error(
-        "Error in auto-updater, currently on",
-        app.getVersion(),
-        "err:",
-        err,
-    );
+// autoUpdater.on("error", (err) => {
+//     console.error(
+//         "Error in auto-updater, currently on",
+//         app.getVersion(),
+//         "err:",
+//         err,
+//     );
 
-    if (currentNotification) currentNotification.close();
-    new Notification({
-        title: "Update Error",
-        body: "Failed to check for updates",
-    }).show();
-});
+//     if (currentNotification) currentNotification.close();
+//     new Notification({
+//         title: "Update Error",
+//         body: "Failed to check for updates",
+//     }).show();
+// });
 
-let lastUpdateTime = 0;
-let processNotif: Notification = null;
-autoUpdater.on("download-progress", (progressObj) => {
-    if (currentNotification) currentNotification.close();
+// let lastUpdateTime = 0;
+// let processNotif: Notification = null;
+// autoUpdater.on("download-progress", (progressObj) => {
+//     if (currentNotification) currentNotification.close();
 
-    const totalMB = (progressObj.total / 1024 / 1024).toFixed(1);
-    const transferredMB = (progressObj.transferred / 1024 / 1024).toFixed(1);
-    const speedKB = Math.round(progressObj.bytesPerSecond / 1024);
-    const percent = Math.round(progressObj.percent);
+//     const totalMB = (progressObj.total / 1024 / 1024).toFixed(1);
+//     const transferredMB = (progressObj.transferred / 1024 / 1024).toFixed(1);
+//     const speedKB = Math.round(progressObj.bytesPerSecond / 1024);
+//     const percent = Math.round(progressObj.percent);
 
-    let log_message = `📥 Download Progress: ${percent}% | `;
-    log_message += `${transferredMB}MB / ${totalMB}MB | `;
-    log_message += `Speed: ${speedKB} KB/s | `;
-    log_message += `Bytes: ${progressObj.transferred}/${progressObj.total}`;
+//     let log_message = `📥 Download Progress: ${percent}% | `;
+//     log_message += `${transferredMB}MB / ${totalMB}MB | `;
+//     log_message += `Speed: ${speedKB} KB/s | `;
+//     log_message += `Bytes: ${progressObj.transferred}/${progressObj.total}`;
 
-    if (progressObj.total < 50 * 1024 * 1024) {
-        log_message += " 🔄 [DELTA UPDATE]";
-    } else {
-        log_message += " 📦 [FULL UPDATE]";
-    }
+//     if (progressObj.total < 50 * 1024 * 1024) {
+//         log_message += " 🔄 [DELTA UPDATE]";
+//     } else {
+//         log_message += " 📦 [FULL UPDATE]";
+//     }
 
-    console.log(log_message);
+//     console.log(log_message);
 
-    const now = Date.now();
-    if (now - lastUpdateTime < 2000) return;
-    lastUpdateTime = now;
+//     const now = Date.now();
+//     if (now - lastUpdateTime < 2000) return;
+//     lastUpdateTime = now;
 
-    if (processNotif) {
-        processNotif.close();
-    }
-    processNotif = new Notification({
-        title: "Downloading Update...",
-        body: `${percent}% • ${transferredMB}/${totalMB}MB • ${speedKB} KB/s`,
-        silent: true,
-        timeoutType: "never",
-    });
-    processNotif.show();
-});
+//     if (processNotif) {
+//         processNotif.close();
+//     }
+//     processNotif = new Notification({
+//         title: "Downloading Update...",
+//         body: `${percent}% • ${transferredMB}/${totalMB}MB • ${speedKB} KB/s`,
+//         silent: true,
+//         timeoutType: "never",
+//     });
+//     processNotif.show();
+// });
 
-autoUpdater.on("update-downloaded", (info) => {
-    console.log("Update downloaded, currently on:", app.getVersion(), info);
+// autoUpdater.on("update-downloaded", (info) => {
+//     console.log("Update downloaded, currently on:", app.getVersion(), info);
 
-    if (currentNotification) currentNotification.close();
-    if (processNotif) {
-        processNotif.close();
-        processNotif = null;
-    }
+//     if (currentNotification) currentNotification.close();
+//     if (processNotif) {
+//         processNotif.close();
+//         processNotif = null;
+//     }
 
-    if (Notification.isSupported()) {
-        new Notification({
-            title: "Update Ready",
-            body: "Update will be installed when you close the app",
-            silent: false,
-        }).show();
-    }
-});
+//     if (Notification.isSupported()) {
+//         new Notification({
+//             title: "Update Ready",
+//             body: "Update will be installed when you close the app",
+//             silent: false,
+//         }).show();
+//     }
+// });
 
 const isDevelopment = process.env.NODE_ENV !== "production";
 let mainWindow: BrowserWindow;
@@ -275,11 +294,15 @@ app.on("ready", () => {
     mainWindow = createMainWindow();
 
     setTimeout(() => {
-        autoUpdater.checkForUpdatesAndNotify();
+        // autoUpdater.checkForUpdatesAndNotify();
+        log.info("setTimeout: Checking for update");
+        autoUpdater.checkForUpdates();
     }, 3000);
 
     setInterval(() => {
-        autoUpdater.checkForUpdatesAndNotify();
+        // autoUpdater.checkForUpdatesAndNotify();
+        log.info("setInternal: Checking for update");
+        autoUpdater.checkForUpdates();
     }, 10 * 60 * 1000);
 });
 
@@ -289,9 +312,9 @@ app.on("will-quit", () => {
 
 app.on("before-quit", () => {
     if (currentNotification) currentNotification.close();
-    if (processNotif) {
-        processNotif.close();
-    }
+    // if (processNotif) {
+    //     processNotif.close();
+    // }
 });
 
 // ipcMain.on("fibonacci", (e, num) =>
